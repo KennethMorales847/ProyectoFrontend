@@ -1,0 +1,42 @@
+@if (estaLogueado) {
+  <nav class="navbar" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 25px; background: #062439; font-family: sans-serif;">
+    
+    <div class="logo" style="display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 1.3rem; color: #ffffff;">
+      <img src="assets/logo-cli.png" alt="Logo Mana" style="height: 40px; width: auto; object-fit: contain;">
+      <span>Mana Health Center</span>
+    </div>
+
+    <ul class="nav-links" style="display: flex; align-items: center; list-style: none; gap: 22px; margin: 0; padding: 0;">
+      <li>
+        <a routerLink="/inicio" routerLinkActive="active" style="color: #ffffff; text-decoration: none; font-weight: 500; font-size: 15px;">Inicio</a>
+      </li>
+      <li>
+        <a routerLink="/citas" routerLinkActive="active" style="color: #ffffff; text-decoration: none; font-weight: 500; font-size: 15px;">Citas</a>
+      </li>
+      <li>
+        <a routerLink="/pacientes" routerLinkActive="active" style="color: #ffffff; text-decoration: none; font-weight: 500; font-size: 15px;">Pacientes</a>
+      </li>
+      <li>
+        <a routerLink="/medicos" routerLinkActive="active" style="color: #ffffff; text-decoration: none; font-weight: 500; font-size: 15px;">Médicos</a>
+      </li>
+      
+      @if (esAdmin) {
+        <li>
+          <a routerLink="/registro" routerLinkActive="active" style="color: #ffffff; text-decoration: none; font-weight: 500; font-size: 15px;">Registrar Usuario</a>
+        </li>
+      }
+
+      <li>
+        <a (click)="onLogout()" style="color: #ffffff; text-decoration: none; font-weight: 500; font-size: 15px; cursor: pointer;">Cerrar Sesión</a>
+      </li>
+    </ul>
+
+    <div class="auth-box" style="color: #ffffff; text-align: right;">
+      <span style="font-weight: 600; display: block;">👤 {{ authService.obtenerUsername() }}</span>
+      <small style="display:block; font-size: 0.7rem; opacity: 0.8; font-weight: bold; color: #ffffff">
+        {{ esAdmin ? 'ADMINISTRADOR' : 'MÉDICO' }}
+      </small>
+    </div>
+
+  </nav>
+}

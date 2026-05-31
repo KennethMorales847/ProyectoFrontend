@@ -1,0 +1,40 @@
+.navbar {
+  background-color: #0a1d2e;
+  display: flex;
+  justify-content: space-between; /* Esto separa el logo de los links */
+  align-items: center;
+  padding: 0 40px; /* Más espacio a los lados */
+  height: 70px;
+  color: white;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 30px; /* Espacio entre Inicio, Citas, Pacientes... */
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  color: #bdc3c7;
+  text-decoration: none;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+.nav-links a:hover {
+  color: #3498db;
+}
+
+.btn-logout {
+  background-color: #e74c3c;
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-left: 20px; /* Separa el botón del último link */
+}

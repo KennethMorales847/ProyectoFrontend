@@ -1,0 +1,124 @@
+<div class="medicos-container" style="padding: 20px; max-width: 1200px; margin: 0 auto; font-family: sans-serif;">
+  
+  <div class="header" style="margin-bottom: 30px;">
+    <h2>Directorio Clínico de Especialistas</h2>
+    <p style="color: #666;">Consulta y administración del personal médico operativo.</p>
+  </div>
+
+  @if (authService.esAdmin()) {
+    <div class="card-form" style="background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 40px;">
+      <h3 style="color: #005088; margin-top: 0; margin-bottom: 20px;">Registrar Expediente de Médico</h3>
+      
+      <form [formGroup]="medicoForm" (ngSubmit)="guardarMedico()">
+        <div class="form-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+          
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Nombre Completo:</label>
+            <input type="text" formControlName="nombre" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" placeholder="Dr. / Dra.">
+          </div>
+
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Número de Colegiado:</label>
+            <input type="text" formControlName="numColegiado" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+          </div>
+
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Especialidad:</label>
+            <input type="text" formControlName="especialidad" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+          </div>
+
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Teléfono de Contacto:</label>
+            <input type="text" formControlName="telefono" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+          </div>
+
+          <div class="form-group" style="grid-column: span 2;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Dirección:</label>
+            <input type="text" formControlName="direccion" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+          </div>
+
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Fecha de Nacimiento:</label>
+            <input type="date" formControlName="fechaNacimiento" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+          </div>
+
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Fecha de Colegiación:</label>
+            <input type="date" formControlName="fechaColegiacion" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+          </div>
+
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+          <button type="submit" 
+                  [disabled]="medicoForm.invalid" 
+                  class="btn-guardar">
+            {{ medicoIdEnEdicion ? 'Actualizar Expediente' : 'Guardar Expediente Profesional' }}
+          </button>
+          <button type="button" (click)="limpiarFormulario()"
+                  [disabled]="medicoForm.pristine && !medicoIdEnEdicion"
+                  class="btn-cancelar">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="card-tabla" style="background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+    <h3 style="color: #005088; margin-top: 0; margin-bottom: 25px; font-size: 1.4rem;">Especialistas Disponibles</h3>
+    
+    <div style="overflow-x: auto; border-radius: 8px; border: 1px solid #e0e0e0;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; min-width: 1100px; font-size: 14px;">
+        <thead>
+          <tr style="background: #062439; color: white;">
+            <th style="padding: 16px 12px; font-weight: 600;">Colegiado</th>
+            <th style="padding: 16px 12px; font-weight: 600;">Nombre</th>
+            <th style="padding: 16px 12px; font-weight: 600;">Especialidad</th>
+            <th style="padding: 16px 12px; font-weight: 600;">Teléfono</th>
+            <th style="padding: 16px 12px; font-weight: 600;">Dirección</th>
+            <th style="padding: 16px 12px; font-weight: 600;">F. Nacimiento</th>
+            <th style="padding: 16px 12px; font-weight: 600;">F. Colegiación</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (listaMedicos.length === 0) {
+            <tr>
+              <td colspan="7" style="padding: 25px; text-align: center; color: #777; font-style: italic;">
+                No hay registros médicos cargados en el sistema actualmente.
+              </td>
+            </tr>
+          } @else {
+            @for (medico of listaMedicos; track medico.id) {
+              <tr style="border-bottom: 1px solid #eee; transition: background-color 0.2s;" 
+                  onmouseover="this.style.backgroundColor='#f9fbfd'" 
+                  onmouseout="this.style.backgroundColor='transparent'">
+                <td style="padding: 16px 12px; font-weight: 700; color: #333;">{{ medico.numColegiado }}</td>
+                <td style="padding: 16px 12px; font-weight: 500; color: #111;">{{ medico.nombre }}</td>
+                <td style="padding: 16px 12px; color: #444;">{{ medico.especialidad }}</td>
+                <td style="padding: 16px 12px; color: #444; font-family: monospace; font-size: 15px;">{{ medico.telefono }}</td>
+                <td style="padding: 16px 12px; color: #555;">{{ medico.direccion }}</td>
+                <td style="padding: 16px 12px; color: #666;">{{ medico.fechaNacimiento }}</td>
+                <td style="padding: 16px 12px; color: #666;">{{ medico.fechaColegiacion }}</td>
+                <td style="text-align: center; vertical-align: middle;">
+                  <div style="display: flex; gap: 8px; justify-content: center;">
+                    <button type="button" (click)="cargarParaEdicion(medico)" 
+                            style="background-color: #2196f3; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85em;">
+                      ✏️ Editar
+                    </button>
+                    <button type="button" (click)="eliminarMedico(medico.id)" 
+                            style="background-color: #ef5350; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85em;">
+                      ❌ Borrar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

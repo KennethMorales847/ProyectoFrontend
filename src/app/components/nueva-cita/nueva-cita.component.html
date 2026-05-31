@@ -1,0 +1,68 @@
+<div class="form-container">
+  <div class="form-card">
+    <h2>📅 {{ citaIdEnEdicion ? 'Editar Cita' : 'Agendar Nueva Cita' }}</h2>
+    <p>{{ citaIdEnEdicion ? 'Modifique los datos de la cita seleccionada' : 'Complete los datos para agendar una nueva cita' }}</p>
+
+    <form [formGroup]="citaForm" (ngSubmit)="onSubmit()">
+      
+      <div class="field">
+        <label>Paciente:</label>
+        <select formControlName="paciente" [compareWith]="compararIds">
+          <option [ngValue]="null" disabled>-- Seleccione un paciente --</option>
+          @for (p of pacientes; track p.id) {
+            <option [ngValue]="p">{{ p.nombre }} (ID: {{ p.id }})</option>
+          }
+        </select>
+        
+        @if (citaForm.get('paciente')?.value?.seguro?.nombre) {
+          <p>
+            <small class="text-muted">🛡️ Seguro: {{ citaForm.get('paciente')?.value?.seguro?.nombre }}</small>
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label>Motivo de la consulta:</label>
+        <textarea formControlName="motivo" placeholder="Ej: Chequeo general o dolor persistente"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Médico Asignado:</label>
+        <select formControlName="medico" [compareWith]="compararIds">
+          <option [ngValue]="null" disabled>-- Seleccione un médico --</option>
+          @for (m of medicos; track m.id) {
+            <option [ngValue]="m">Dr. {{ m.nombre }} - {{ m.especialidad }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Fecha:</label>
+        <input type="date" formControlName="fecha">
+      </div>
+
+      <div class="field">
+        <label>Hora:</label>
+        <input type="time" formControlName="hora">
+      </div>
+
+      <div class="field">
+        <label>Estado inicial de la cita:</label>
+        <select formControlName="estado">
+          <option value="Programada">Programada</option>
+          <option value="En Espera">En Espera</option>
+          <option value="Atendido">Atendido</option>
+          <option value="Cancelada">Cancelada</option>
+        </select>
+      </div>
+
+      <div class="actions" style="margin-top: 20px; display: flex; gap: 10px;">
+        <button type="submit" [disabled]="citaForm.invalid" class="btn-save">
+          {{ citaIdEnEdicion ? 'Actualizar Cita' : 'Guardar Cita' }}
+        </button>
+        <button type="button" routerLink="/citas" class="btn-cancel">Cancelar</button>
+      </div>
+
+    </form>
+  </div>
+</div>

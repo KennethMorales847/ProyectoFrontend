@@ -1,0 +1,120 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #CFEFFF; /* Un gris muy claro médico */
+}
+
+.login-card {
+  background: whitesmoke;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 400px;
+}
+
+.logo {
+  width: 150px; /* Controla el ancho del logo (puedes subirlo o bajarlo a tu gusto) */
+  height: auto; /* Mantiene la proporción para que no se vea estirado o aplastado */
+  display: block; /* Permite centrarlo */
+  margin: 0 auto 15px auto; /* Lo centra horizontalmente y le da un espacio abajo de 15px */
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header h2 {
+  color: #2c3e50;
+  margin: 0;
+  font-size: 24px;
+}
+
+.header p {
+  color: #7f8c8d;
+  font-size: 14px;
+}
+
+/* Campos de entrada */
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: #34495e;
+}
+
+.form-group input {
+  padding: 12px;
+  border: 1.5px solid #dcdde1;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: border-color 0.3s;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #3498db;
+  background-color: #f9fbff;
+}
+
+/* Botón Principal (Ingresar) */
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background-color: #3498db;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.3s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #2980b9;
+}
+
+.btn-primary:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+/* Footer y Botón de Registro */
+.footer {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+  text-align: center;
+}
+
+.footer p {
+  font-size: 13px;
+  color: #7f8c8d;
+  margin-bottom: 12px;
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1.5px solid #3498db;
+  color: #3498db;
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+  background-color: #3498db;
+  color: white;
+}

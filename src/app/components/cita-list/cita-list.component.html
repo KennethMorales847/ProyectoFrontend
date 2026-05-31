@@ -1,0 +1,118 @@
+<div class="card-tabla" style="padding: 20px; background-color: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+  
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px; margin-bottom: 20px;">
+    <h3 style="margin: 0; color: #0d2c54; font-weight: bold; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">Listado de Citas Clínicas</h3>
+    <button type="button" 
+        routerLink="/nueva-cita" 
+        class="btn btn-primary" 
+        style="background-color: #005088; color: white; border: none; padding: 8px 16px; border-radius: 4px; font-weight: bold; cursor: pointer;">
+  📅 Nueva Cita
+</button>
+  </div>
+
+  <div class="filtros-container" style="display: flex; flex-wrap: wrap; gap: 20px; background-color: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #dee2e6; margin-bottom: 25px;">
+    <div style="flex: 1; min-width: 250px;">
+      <label style="font-weight: bold; display: block; margin-bottom: 8px; color: #495057;">🔍 Filtrar por Médico:</label>
+      <select class="form-select" [(ngModel)]="filtroMedico" (change)="aplicarFiltros()" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ced4da;">
+        <option value="">-- Ver Todos los Médicos --</option>
+        @for (medico of medicosDisponibles; track medico) {
+          <option [value]="medico">Dr. {{ medico }}</option>
+        }
+      </select>
+    </div>
+
+    <div style="flex: 1; min-width: 250px;">
+      <label style="font-weight: bold; display: block; margin-bottom: 8px; color: #495057;">📌 Filtrar por Estado:</label>
+      <select class="form-select" [(ngModel)]="filtroEstado" (change)="aplicarFiltros()" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ced4da;">
+        <option value="">-- Ver Todos los Estados --</option>
+        @for (estado of estadosDisponibles; track estado) {
+          <option [value]="estado">{{ estado }}</option>
+        }
+      </select>
+    </div>
+
+    <div style="display: flex; align-items: flex-end; min-width: 120px;">
+      <button class="btn btn-secondary" (click)="limpiarFiltros()" [disabled]="!filtroMedico && !filtroEstado" style="padding: 8px 20px; height: 40px; border-radius: 4px; background-color: #6c757d; color: white; border: none; cursor: pointer; width: 100%;">
+        🔄 Limpiar
+      </button>
+    </div>
+  </div>
+
+  <div class="tabla-container" style="overflow-x: auto;">
+    <table class="tabla-clinica" style="width: 100%; border-collapse: collapse; text-align: left; font-family: 'Segoe UI', sans-serif; table-layout: auto;">
+      <thead>
+        <tr style="background-color: #0d2c54; color: white;">
+          <th style="padding: 15px 10px; text-align: center; width: 4%;">ID</th>
+          <th style="padding: 15px 10px; text-align: left; width: 16%;">Paciente</th>
+          <th style="padding: 15px 10px; text-align: left; width: 16%;">Seguro / Póliza</th>
+          <th style="padding: 15px 10px; text-align: left; width: 16%;">Médico</th>
+          <th style="padding: 15px 10px; text-align: left; width: 12%;">Fecha y Hora</th>
+          <th style="padding: 15px 10px; text-align: left; width: 18%;">Motivo</th>
+          <th style="padding: 15px 10px; text-align: center; width: 8%;">Estado</th>
+          <th style="padding: 15px 10px; text-align: center; width: 10%;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (citasFiltradas.length === 0) {
+          <tr>
+            <td colspan="8" style="padding: 30px; text-align: center; color: #6c757d; font-style: italic; background-color: #fafafa;">
+              No se encontraron citas con los filtros seleccionados o la base de datos está vacía.
+            </td>
+          </tr>
+        } @else {
+          @for (cita of citasFiltradas; track cita.id) {
+            <tr style="border-bottom: 1px solid #dee2e6;">
+              <td style="padding: 12px; font-weight: bold;">#{{ cita.id }}</td>
+              <td style="padding: 12px;">{{ cita.paciente?.nombre }}</td>
+              <td style="padding: 12px;">
+                <span style="background-color: #e2e3e5; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: 500;">
+                  {{ cita.paciente?.seguro?.nombre || 'Sin Seguro' }}
+                </span>
+                @if (cita.paciente?.seguro?.poliza) {
+                  <br><small style="color: #6c757d;">Póliza: {{ cita.paciente.seguro.poliza }}</small>
+                }
+              </td>
+              <td style="padding: 12px;">Dr. {{ cita.medico?.nombre }}</td>
+              <td style="padding: 12px;">
+                <span>{{ cita.fecha | date:'dd/MM/yyyy' }}</span>
+                <br><small style="color: #0056b3; font-weight: 500;">{{ cita.hora }}</small>
+              </td>
+              <td style="padding: 12px; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ cita.motivo }}</td>
+              <td style="padding: 12px;">
+                <span [ngClass]="{
+                  'estado-programada': cita.estado === 'Programada',
+                  'estado-espera': cita.estado === 'En Espera',
+                  'estado-atendido': cita.estado === 'Atendido',
+                  'estado-cancelada': cita.estado === 'Cancelada'
+                }" style="padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.85em;">
+                  {{ cita.estado }}
+                </span>
+              </td>
+              <td style="padding: 12px 10px; text-align: center; vertical-align: middle;">
+  
+                <div style="display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center;">
+                  
+                  <button type="button" (click)="irAEditarCita(cita)" 
+                          style="background-color: #2196f3; color: white; border: none; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 0.85em; font-weight: bold; white-space: nowrap;">
+                    ✏️ Editar
+                  </button>
+
+                  <button type="button" (click)="eliminarCita(cita.id)" 
+                          style="background-color: #ef5350; color: white; border: none; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 0.85em; font-weight: bold; white-space: nowrap;">
+                    ❌ Borrar
+                  </button>
+
+                  <select style="padding: 4px; border-radius: 4px; border: 1px solid #ccc; font-size: 0.85em; max-width: 110px;">
+                    <option value="Programada">Programada</option>
+                    </select>
+
+                </div>
+
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

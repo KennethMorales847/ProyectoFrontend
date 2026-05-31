@@ -1,0 +1,132 @@
+<div class="modulo-container">
+
+  <div class="card-formulario">
+    <div class="form-header">
+      <h3 style="color: #062439; font-weight: bold;">
+        {{ pacienteEditandoId ? 'Editar Paciente' : 'Registrar Paciente' }}
+      </h3>
+    </div>
+    
+    <form [formGroup]="pacienteForm" (ngSubmit)="onSubmit()">
+      
+      <div class="form-group">
+        <label>Nombre Completo</label>
+        <input type="text" formControlName="nombre" placeholder="Ej. Carlos Martínez">
+      </div>
+
+      <div class="form-group">
+        <label>Fecha de Nacimiento</label>
+        <input type="date" formControlName="fechaNacimiento">
+      </div>
+
+      <div class="form-group">
+        <label>Dirección de Residencia</label>
+        <input type="text" formControlName="direccion" placeholder="Ej. 5ta Avenida Zona 10">
+      </div>
+
+      <div class="form-group">
+        <label>Teléfono de Contacto</label>
+        <input type="text" formControlName="telefono" placeholder="Ej. 5555-1234">
+      </div>
+
+      <div class="form-group">
+        <label>Aseguradora Afiliada</label>
+        <div formGroupName="seguro">
+          <select formControlName="id">
+            <option value="" disabled selected>Seleccione un seguro</option>
+            <option value="1">Particular / Sin Seguro</option>
+            <option value="2">Seguros G&T Continental</option>
+            <option value="3">Banco Industrial(Roblemed)</option>
+            <option value="4">BAM (Salud + Segura)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-guardar" [disabled]="pacienteForm.invalid">
+          {{ pacienteEditandoId ? 'Actualizar Datos' : 'Guardar Paciente' }}
+        </button>
+        <button type="button" class="btn-cancelar" (click)="cancelarEdicion()"
+                [disabled]="pacienteForm.pristine && !pacienteEditandoId">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="card-tabla" style="background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin: 20px;">
+    <h3 style="color: #005088; margin-top: 0; margin-bottom: 25px; font-size: 1.4rem;">Directorio de Pacientes</h3>
+    
+    <div class="mini-filtros" style="display: flex; gap: 15px; background-color: #f8f9fa; padding: 12px; border-radius: 6px; border: 1px solid #e9ecef; margin-bottom: 20px; align-items: flex-end;">
+      <div style="flex: 2;">
+        <input type="text" [(ngModel)]="filtroNombre" (input)="aplicarFiltros()" placeholder="🔍 Buscar paciente por nombre..." style="width: 100%; padding: 6px 10px; border-radius: 4px; border: 1px solid #ced4da; font-size: 0.9em;">
+      </div>
+      <div style="flex: 1;">
+        <select [(ngModel)]="filtroSeguro" (change)="aplicarFiltros()" style="width: 100%; padding: 6px 10px; border-radius: 4px; border: 1px solid #ced4da; font-size: 0.9em; background-color: #fff; height: 34px;">
+          <option value="">-- Todos los Seguros --</option>
+          <option value="CON_SEGURO">Con Seguro</option>
+          <option value="SIN_SEGURO">Sin Seguro</option>
+        </select>
+      </div>
+      @if (filtroNombre || filtroSeguro) {
+        <button (click)="limpiarFiltros()" style="padding: 6px 12px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9em; height: 34px;">
+          ✕
+        </button>
+      }
+    </div>
+
+    <div style="overflow-x: auto; border-radius: 8px; border: 1px solid #e0e0e0;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; min-width: 900px; font-size: 14px;">
+        <thead>
+          <tr style="background: #062439; color: white;">
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px;">ID</th>
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px;">Nombre del Paciente</th>
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px;">Seguro</th>
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px;">F. Nacimiento</th>
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px;">Dirección</th>
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px;">Teléfono</th>
+            
+            @if (usuarioLogueado.rol === 'ADMIN') {
+              <th style="padding: 16px 12px; font-weight: 600; font-size: 20px; text-align: center;">Acciones</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (pacientesFiltrados.length === 0) {
+            <tr>
+              <td colspan="7" style="padding: 25px; text-align: center; color: #777; font-style: italic;">
+                No se encontraron pacientes que coincidan con la búsqueda.
+              </td>
+            </tr>
+          } @else {
+            @for (paciente of pacientesFiltrados; track paciente.id) {
+              <tr style="border-bottom: 1px solid #eee; transition: background-color 0.2s;" 
+                  onmouseover="this.style.backgroundColor='#f9fbfd'" 
+                  onmouseout="this.style.backgroundColor='transparent'">
+                <td style="padding: 16px 12px; font-weight: bold; color: #010202;">{{ paciente.id }}</td>
+                <td style="padding: 16px 12px; font-weight: bold; color: #010202;">{{ paciente.nombre }}</td>
+                <td style="padding: 16px 12px; font-weight: bold; color: #010202;">{{ paciente.seguro?.nombre || 'Sin Seguro' }}</td>
+                <td style="padding: 16px 12px; font-weight: bold; color: #010202;">{{ paciente.fechaNacimiento }}</td>
+                <td style="padding: 16px 12px; font-weight: bold; color: #010202;">{{ paciente.direccion }}</td>
+                <td style="padding: 16px 12px; font-weight: bold; color: #010202; font-family: monospace; font-size: 15px;">{{ paciente.telefono }}</td>
+                
+                @if (usuarioLogueado.rol === 'ADMIN') {
+                  <td style="padding: 16px 12px; text-align: center;">
+                    <button type="button" (click)="cargarPacienteEnFormulario(paciente)" style="background-color: #2196f3; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85em; font-weight: bold; margin-right: 8px;">
+                      ✏️ Editar
+                    </button>
+                    <button type="button" (click)="eliminarPaciente(paciente.id)" style="background-color: #ef5350; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85em; font-weight: bold;">
+                      ❌ Borrar
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

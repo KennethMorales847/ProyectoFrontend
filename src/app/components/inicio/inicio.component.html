@@ -1,0 +1,38 @@
+<div class="dashboard-container">
+  <div class="welcome-header">
+    <h1>Bienvenido, {{ authService.obtenerUsername() }}</h1>
+    <p>Selecciona una de las áreas de la base de datos para comenzar:</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card" routerLink="/citas">
+      <div class="card-icon">📅</div>
+      <h3>Citas Médicas</h3>
+      <p>Ver y gestionar la tabla de <strong>registrocitas</strong>.</p>
+      <span class="btn-view">Explorar</span>
+    </div>
+
+    <div class="card" routerLink="/pacientes">
+      <div class="card-icon">👥</div>
+      <h3>Pacientes</h3>
+      <p>Administrar el catálogo de la tabla <strong>pacientes</strong>.</p>
+      <span class="btn-view">Explorar</span>
+    </div>
+
+    <div class="card" routerLink="/medicos">
+      <div class="card-icon">👨‍⚕️</div>
+      <h3>Médicos</h3>
+      <p>Consultar el personal registrado en la tabla <strong>medicos</strong>.</p>
+      <span class="btn-view">Explorar</span>
+    </div>
+
+    @if (authService.esAdmin()) {
+      <div class="card admin-special" routerLink="/registro">
+        <div class="card-icon">🔐</div>
+        <h3>Gestión de Usuarios</h3>
+        <p>Registrar nuevos empleados y asignar roles.</p>
+        <span class="btn-view">Configurar</span>
+      </div>
+    }
+  </div>
+</div>

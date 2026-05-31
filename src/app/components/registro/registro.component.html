@@ -1,0 +1,35 @@
+<div class="modulo-container">
+  <div class="card-formulario">
+    <div class="form-header">
+      <h3>Registrar Usuario</h3>
+    </div>
+
+    <form [formGroup]="registroForm" (ngSubmit)="onRegistro()">
+      <input formControlName="username" placeholder="Usuario">
+      <input formControlName="password" type="password" placeholder="Contraseña">
+      <select formControlName="rol">
+        <option value="" disabled>Seleccione un rol...</option>
+        <option value="ROLE_ADMIN">Administrador</option>
+        <option value="ROLE_MEDICO">Médico</option>
+      </select>
+      
+      <button type="submit" [disabled]="registroForm.invalid">Guardar Usuario</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Usuario</th><th>Rol</th></tr>
+      </thead>
+      <tbody>
+        @for (u of listaUsuarios; track u.username) {
+          <tr *ngFor="let u of listaUsuarios">
+            <td>{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ obtenerRolAmigable(u.rol) }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3">No hay usuarios registrados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div> </div>
