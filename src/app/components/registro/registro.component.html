@@ -1,35 +1,92 @@
 <div class="modulo-container">
   <div class="card-formulario">
     <div class="form-header">
-      <h3>Registrar Usuario</h3>
+      <h3>{{ usuarioIdEnEdicion ? 'Editar Usuario' : 'Registrar Usuario' }}</h3>
     </div>
 
     <form [formGroup]="registroForm" (ngSubmit)="onRegistro()">
-      <input formControlName="username" placeholder="Usuario">
-      <input formControlName="password" type="password" placeholder="Contraseña">
-      <select formControlName="rol">
-        <option value="" disabled>Seleccione un rol...</option>
-        <option value="ROLE_ADMIN">Administrador</option>
-        <option value="ROLE_MEDICO">Médico</option>
-      </select>
-      
-      <button type="submit" [disabled]="registroForm.invalid">Guardar Usuario</button>
-    </form>
-
-    <table>
-      <thead>
-        <tr><th>ID</th><th>Usuario</th><th>Rol</th></tr>
-      </thead>
-      <tbody>
-        @for (u of listaUsuarios; track u.username) {
-          <tr *ngFor="let u of listaUsuarios">
-            <td>{{ u.id }}</td>
-            <td>{{ u.username }}</td>
-            <td>{{ obtenerRolAmigable(u.rol) }}</td>
-          </tr>
-        } @empty {
-          <tr><td colspan="3">No hay usuarios registrados.</td></tr>
+      <div class="form-group">
+        <label>Usuario</label>
+        <input formControlName="username" placeholder="Usuario">
+        @if (registroForm.get('username')?.invalid && registroForm.get('username')?.touched) {
+          <small class="error-text">El usuario debe tener al menos 2 caracteres.</small>
         }
-      </tbody>
-    </table>
-  </div> </div>
+      </div>
+
+      <div class="form-group">
+        <label>{{ usuarioIdEnEdicion ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</label>
+        <input formControlName="password" type="password" placeholder="Contraseña">
+        @if (registroForm.get('password')?.errors?.['minlength'] && registroForm.get('password')?.touched) {
+          <small class="error-text">La contraseña debe tener al menos 4 caracteres.</small>
+        }
+        @if (usuarioIdEnEdicion) {
+          <small class="hint-text">Si dejas este campo vacío, se mantiene la contraseña actual.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Rol</label>
+        <select formControlName="rol">
+          <option value="" disabled>Seleccione un rol...</option>
+          <option value="ROLE_ADMIN">Administrador</option>
+          <option value="ROLE_MEDICO">Médico</option>
+          <option value="ROLE_SECRETARIA">Secretaria / Recepción</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="registroForm.invalid" class="btn-guardar">
+          {{ usuarioIdEnEdicion ? 'Actualizar Usuario' : 'Guardar Usuario' }}
+        </button>
+        <button type="button" class="btn-cancelar" (click)="limpiarFormulario()"
+                [disabled]="registroForm.pristine && !usuarioIdEnEdicion">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-tabla" style="background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin: 20px;">
+    <h3 style="color: #005088; margin-top: 0; margin-bottom: 25px; font-size: 1.4rem;">Usuarios Registrados</h3>
+
+    <div style="overflow-x: auto; border-radius: 8px; border: 1px solid #e0e0e0;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; min-width: 700px; font-size: 14px;">
+        <thead>
+          <tr style="background: #062439; color: white;">
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px;">ID</th>
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px;">Usuario</th>
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px;">Rol</th>
+            <th style="padding: 16px 12px; font-weight: 600; font-size: 20px; text-align: center;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of listaUsuarios; track (u.id ?? u.username)) {
+            <tr style="border-bottom: 1px solid #eee; transition: background-color 0.2s;"
+                onmouseover="this.style.backgroundColor='#f9fbfd'"
+                onmouseout="this.style.backgroundColor='transparent'">
+                <td style="padding: 16px 12px; font-weight: bold; color: #010202;">{{ u.id }}</td>
+              <td style="padding: 16px 12px; font-weight: bold; color: #010202;">{{ u.username }}</td>
+              <td style="padding: 16px 12px; font-weight: bold; color: #010202;">{{ obtenerRolAmigable(u.rol) }}</td>
+              <td style="padding: 16px 12px; text-align: center;">
+                <button type="button" (click)="cargarParaEdicion(u)"
+                        style="background-color: #2196f3; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85em; font-weight: bold; margin-right: 8px;">
+                  ✏️ Editar
+                </button>
+                <button type="button" (click)="eliminarUsuario(u)"
+                        style="background-color: #ef5350; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85em; font-weight: bold;">
+                  ❌ Borrar
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" style="padding: 25px; text-align: center; color: #777; font-style: italic;">
+                No hay usuarios registrados.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

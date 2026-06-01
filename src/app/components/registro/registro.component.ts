@@ -1,6 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Usuario } from '../../models/usuario.model';
 import { UsuarioService } from '../../services/usuario.service';
@@ -15,38 +14,29 @@ import { UsuarioService } from '../../services/usuario.service';
 export class RegistroComponent implements OnInit {
   registroForm: FormGroup;
   listaUsuarios: Usuario[] = [];
-  private readonly cacheUsuariosKey = 'registro_usuarios_cache';
+  usuarioIdEnEdicion: number | null = null;
 
   constructor(
     private fb: FormBuilder,
     private usuarioService: UsuarioService,
-    private router: Router
+    private cdr: ChangeDetectorRef
   ) {
     this.registroForm = this.fb.group({
-      username: ['', [Validators.required, Validators.minLength(4)]],
+      username: ['', [Validators.required, Validators.minLength(2)]],
       password: ['', [Validators.required, Validators.minLength(4)]],
       rol: ['', Validators.required] 
     });
   }
 
   ngOnInit(): void {
-    this.cargarUsuariosLocales();
     this.cargarUsuariosRegistrados();
   }
 
   cargarUsuariosRegistrados(): void {
     this.usuarioService.obtenerUsuarios().subscribe({
       next: (usuarios) => {
-        if (usuarios.length > 0) {
-          this.listaUsuarios = usuarios;
-          this.guardarUsuariosLocales();
-          return;
-        }
-
-        // Si el backend no expone endpoint de listado, conservamos cache local ya cargado.
-        if (this.listaUsuarios.length === 0) {
-          this.listaUsuarios = usuarios;
-        }
+        this.listaUsuarios = usuarios;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('No se pudo cargar la lista de usuarios registrados.', err);
@@ -66,63 +56,126 @@ export class RegistroComponent implements OnInit {
 
   onRegistro(): void {
     if (this.registroForm.valid) {
-      const nuevoUsuario: Usuario = {
-        username: this.registroForm.get('username')?.value,
-        password: this.registroForm.get('password')?.value,
-        rol: this.registroForm.get('rol')?.value
-      };
+      if (this.usuarioIdEnEdicion !== null) {
+        const idEnEdicion = this.usuarioIdEnEdicion;
+        const datosFormulario = this.registroForm.value;
 
-      this.usuarioService.registrarUsuario(this.registroForm.value).subscribe({
-        next: () => {
-          alert('Credenciales creadas con éxito en la base de datos.');
+        this.usuarioService.actualizarUsuario(this.usuarioIdEnEdicion, this.registroForm.value).subscribe({
+          next: () => {
+            this.listaUsuarios = this.listaUsuarios.map((usuario) => {
+              if ((usuario.id ?? null) !== idEnEdicion) {
+                return usuario;
+              }
 
-          const rolElegido = this.registroForm.get('rol')?.value;
-          this.agregarUsuarioEnCache(nuevoUsuario);
-          this.cargarUsuariosRegistrados();
-
-          if (rolElegido === 'ROLE_MEDICO') {
-            this.router.navigate(['/medicos']); 
-          } else {
-            this.registroForm.reset(); 
+              return {
+                ...usuario,
+                username: datosFormulario.username,
+                rol: datosFormulario.rol
+              };
+            });
+            this.cdr.detectChanges();
+            this.cargarUsuariosRegistrados();
+            this.limpiarFormulario();
+          },
+          error: (err) => {
+            console.error(err);
           }
-        },
-        error: (err) => {
-          console.error(err);
-          alert('Hubo un error al registrar el usuario.');
-        }
-      });
+        });
+      } else {
+        this.usuarioService.registrarUsuario(this.registroForm.value).subscribe({
+          next: (usuarioCreado) => {
+            if (usuarioCreado?.id != null) {
+              this.actualizarUsuarioEnLista(usuarioCreado);
+              this.cdr.detectChanges();
+            }
+            this.cargarUsuariosRegistrados();
+            this.limpiarFormulario();
+          },
+          error: (err) => {
+            console.error(err);
+          }
+        });
+      }
 
     } else {
       this.registroForm.markAllAsTouched();
     }
   }
 
-  private cargarUsuariosLocales(): void {
-    const datos = localStorage.getItem(this.cacheUsuariosKey);
-    if (!datos) {
+  cargarParaEdicion(usuario: Usuario): void {
+    this.usuarioIdEnEdicion = usuario.id ?? null;
+    this.configurarValidacionPassword(true);
+    this.registroForm.patchValue({
+      username: usuario.username,
+      password: '',
+      rol: usuario.rol
+    });
+  }
+
+  eliminarUsuario(usuario: Usuario): void {
+    const id = usuario.id;
+    if (!confirm('¿Deseas eliminar este usuario?')) {
       return;
     }
 
-    try {
-      const usuarios = JSON.parse(datos) as Usuario[];
-      if (Array.isArray(usuarios)) {
-        this.listaUsuarios = usuarios;
+    if (id == null) {
+      this.listaUsuarios = this.listaUsuarios.filter((item) => item.username !== usuario.username);
+      this.cdr.detectChanges();
+      return;
+    }
+
+    const listaAnterior = [...this.listaUsuarios];
+    const idObjetivo = String(id);
+    this.listaUsuarios = this.listaUsuarios.filter((item) => String(item.id) !== idObjetivo);
+    this.cdr.detectChanges();
+
+    this.usuarioService.eliminarUsuario(id).subscribe({
+      next: () => {
+        this.cargarUsuariosRegistrados();
+        if (this.usuarioIdEnEdicion === id) {
+          this.limpiarFormulario();
+        }
+      },
+      error: (err) => {
+        this.listaUsuarios = listaAnterior;
+        this.cdr.detectChanges();
+        console.error(err);
       }
-    } catch (error) {
-      console.error('No se pudo leer el cache local de usuarios.', error);
+    });
+  }
+
+  limpiarFormulario(): void {
+    this.usuarioIdEnEdicion = null;
+    this.registroForm.reset();
+    this.configurarValidacionPassword(false);
+  }
+
+  private configurarValidacionPassword(esEdicion: boolean): void {
+    const passwordControl = this.registroForm.get('password');
+    if (!passwordControl) {
+      return;
     }
+
+    if (esEdicion) {
+      passwordControl.setValidators([Validators.minLength(4)]);
+    } else {
+      passwordControl.setValidators([Validators.required, Validators.minLength(4)]);
+    }
+
+    passwordControl.updateValueAndValidity();
   }
 
-  private guardarUsuariosLocales(): void {
-    localStorage.setItem(this.cacheUsuariosKey, JSON.stringify(this.listaUsuarios));
-  }
+  private actualizarUsuarioEnLista(usuario: Usuario): void {
+    const idObjetivo = usuario.id;
+    const indice = this.listaUsuarios.findIndex((item) => item.id === idObjetivo);
 
-  private agregarUsuarioEnCache(usuario: Usuario): void {
-    const yaExiste = this.listaUsuarios.some((item) => item.username === usuario.username);
-    if (!yaExiste) {
+    if (indice >= 0) {
+      const copia = [...this.listaUsuarios];
+      copia[indice] = { ...copia[indice], ...usuario };
+      this.listaUsuarios = copia;
+    } else {
       this.listaUsuarios = [usuario, ...this.listaUsuarios];
-      this.guardarUsuariosLocales();
     }
   }
-  
+
 }
