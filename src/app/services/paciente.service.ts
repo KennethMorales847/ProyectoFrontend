@@ -5,7 +5,7 @@ import { Paciente } from '../models/paciente.model';
 
 @Injectable({ providedIn: 'root' })
 export class PacienteService {
-  private apiUrl = 'http://localhost:8080/api/pacientes';
+  private apiUrl = 'https://proyectobackend-production-11e6.up.railway.app/api/pacientes';
 
   constructor(private http: HttpClient) { }
 

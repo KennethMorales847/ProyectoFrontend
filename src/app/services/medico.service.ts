@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 })
 export class MedicoService {
   // Asegúrate de que el puerto sea el mismo donde corre tu Spring Boot (por defecto 8080)
-  private apiUrl = 'http://localhost:8080/api/medicos';
+  private apiUrl = 'https://proyectobackend-production-11e6.up.railway.app/api/medicos';
 
   constructor(private http: HttpClient) {}
 

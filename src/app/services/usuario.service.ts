@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { Usuario } from '../models/usuario.model';
@@ -8,8 +8,8 @@ import { Usuario } from '../models/usuario.model';
   providedIn: 'root'
 })
 export class UsuarioService {
-  private apiUsuariosUrl = 'http://localhost:8080/api/usuarios';
-  private apiAuthUrl = 'http://localhost:8080/api/auth';
+  private apiUsuariosUrl = 'https://proyectobackend-production-11e6.up.railway.app/api/usuarios';
+  private apiAuthUrl = 'https://proyectobackend-production-11e6.up.railway.app/api/auth';
 
   constructor(private http: HttpClient) {}
 
@@ -18,20 +18,27 @@ export class UsuarioService {
     return new HttpHeaders().set('Authorization', `Bearer ${token}`);
   }
 
+  private getRequestOptions() {
+    return {
+      headers: this.getHeaders(),
+      params: new HttpParams().set('_ts', Date.now().toString())
+    };
+  }
+
   obtenerUsuarios(): Observable<Usuario[]> {
-    return this.http.get<any>(this.apiUsuariosUrl, { headers: this.getHeaders() }).pipe(
+    return this.http.get<any>(this.apiUsuariosUrl, this.getRequestOptions()).pipe(
       map((payload) => this.normalizarUsuarios(payload)),
       catchError(() =>
-        this.http.get<any>(`${this.apiUsuariosUrl}/all`, { headers: this.getHeaders() }).pipe(
+        this.http.get<any>(`${this.apiUsuariosUrl}/all`, this.getRequestOptions()).pipe(
           map((payload) => this.normalizarUsuarios(payload)),
           catchError(() =>
-            this.http.get<any>('http://localhost:8080/api/users', { headers: this.getHeaders() }).pipe(
+            this.http.get<any>('https://proyectobackend-production-11e6.up.railway.app/api/users', this.getRequestOptions()).pipe(
               map((payload) => this.normalizarUsuarios(payload)),
               catchError(() =>
-                this.http.get<any>(`${this.apiAuthUrl}/usuarios`, { headers: this.getHeaders() }).pipe(
+                this.http.get<any>(`${this.apiAuthUrl}/usuarios`, this.getRequestOptions()).pipe(
                   map((payload) => this.normalizarUsuarios(payload)),
                   catchError(() =>
-                    this.http.get<any>(`${this.apiAuthUrl}/all`, { headers: this.getHeaders() }).pipe(
+                    this.http.get<any>(`${this.apiAuthUrl}/all`, this.getRequestOptions()).pipe(
                       map((payload) => this.normalizarUsuarios(payload)),
                       catchError((err) => {
                         console.error('No se pudo cargar usuarios desde UsuarioService.', err);
@@ -48,10 +55,35 @@ export class UsuarioService {
     );
   }
 
-  registrarUsuario(userData: Usuario): Observable<string> {
-    return this.http.post(`${this.apiAuthUrl}/register`, userData, {
-      headers: this.getHeaders(),
-      responseType: 'text'
+  registrarUsuario(userData: Usuario): Observable<Usuario | null> {
+    return this.http.post<any>(this.apiUsuariosUrl, userData, {
+      headers: this.getHeaders()
+    }).pipe(
+      map((payload) => this.normalizarUsuario(payload, userData)),
+      catchError(() =>
+        this.http.post<any>(`${this.apiAuthUrl}/register`, userData, {
+          headers: this.getHeaders(),
+          responseType: 'text' as 'json'
+        }).pipe(
+          map((payload) => this.normalizarUsuario(payload, userData)),
+          catchError((err) => {
+            console.error('No se pudo registrar usuario desde UsuarioService.', err);
+            return of(null);
+          })
+        )
+      )
+    );
+  }
+
+  actualizarUsuario(id: number, userData: Usuario): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.apiUsuariosUrl}/${id}`, userData, {
+      headers: this.getHeaders()
+    });
+  }
+
+  eliminarUsuario(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUsuariosUrl}/${id}`, {
+      headers: this.getHeaders()
     });
   }
 
@@ -64,6 +96,28 @@ export class UsuarioService {
       password: item?.password ?? item?.contrasena ?? item?.clave,
       rol: item?.rol ?? item?.role ?? item?.authorities?.[0]?.authority ?? ''
     }));
+  }
+
+  private normalizarUsuario(payload: any, respaldo: Usuario): Usuario | null {
+    if (payload == null) {
+      return null;
+    }
+
+    if (typeof payload === 'string') {
+      try {
+        const parseado = JSON.parse(payload);
+        const normalizado = this.normalizarUsuarios([parseado])[0];
+        return normalizado ?? null;
+      } catch {
+        return {
+          username: respaldo.username,
+          rol: respaldo.rol
+        };
+      }
+    }
+
+    const lista = this.normalizarUsuarios([payload]);
+    return lista[0] ?? null;
   }
 
   private extraerLista(payload: any): any[] {

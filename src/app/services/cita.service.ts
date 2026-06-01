@@ -7,7 +7,7 @@ import { Cita } from '../models/cita.model';
   providedIn: 'root'
 })
 export class CitaService {
-  private apiUrl = 'http://localhost:8080/api/citas'; // Verifica que esta sea tu ruta en Java
+  private apiUrl = 'https://proyectobackend-production-11e6.up.railway.app/api/citas'; // Verifica que esta sea tu ruta en Java
 
   constructor(private http: HttpClient) { }
 

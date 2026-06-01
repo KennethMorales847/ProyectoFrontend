@@ -9,8 +9,8 @@ import { catchError, map } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:8080/api/auth';
-  private apiBaseUrl = 'http://localhost:8080/api';
+  private apiUrl = 'https://proyectobackend-production-11e6.up.railway.app/api/auth';
+  private apiBaseUrl = 'https://proyectobackend-production-11e6.up.railway.app/api';
 
   constructor(private http: HttpClient) { }
 
